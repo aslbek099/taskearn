@@ -1,0 +1,73 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TaskEarn</title>
+<style>
+:root{--n:#0b1b3a;--g:#16c76f;--bg:#f4f7fb;--c:#fff}*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--n)}
+header{background:var(--n);color:#fff;padding:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}header b{font-size:20px;margin-right:auto}
+main{max-width:960px;margin:auto;padding:16px;animation:in .3s}@keyframes in{from{opacity:0}}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--c);border-radius:14px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}.big{font-size:28px;font-weight:700}
+button{background:var(--g);color:var(--n);border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;margin:2px}
+input,select,textarea{width:100%;padding:10px;margin:4px 0;border:1px solid #ccd5e3;border-radius:8px;font:inherit}
+.bar{display:flex;align-items:end;gap:6px;height:90px}.bar i{flex:1;background:var(--g);min-height:2px;border-radius:4px 4px 0 0}
+</style></head><body><header id="nav"></header><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_='SUPABASE_URL', KEY='SUPABASE_ANON_KEY'; // faqat anon (public) kalit!
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=n=>'$'+Number(n).toFixed(2), card=h=>`<div class="card">${h}</div>`;
+const ST={pending:'Kutilmoqda',approved:'Tasdiqlandi',rejected:'Rad etildi',completed:'To‘landi'};
+const TX={task:'Topshiriq',daily:'Kunlik bonus',referral:'Referal',withdraw:'Pul yechish',refund:'Qaytarildi'};
+const CATS=['Video','So‘rovnoma','Sayt/ilova testi','Maqola','Tarjima','AI','Dizayn'];
+let db,me,page='home',D={};
+const val=id=>$('#'+id).value;
+async function run(q){const{data,error}=await q;if(error){alert(error.message);throw error}return data}
+async function act(fn,args){await run(db.rpc(fn,args));await load()}
+async function load(){
+ const{data:{session}}=await db.auth.getSession(); if(!session){me=null;return auth()}
+ const id=session.user.id; me=await run(db.from('profiles').select('*').eq('id',id).single());
+ const get=t=>run(db.from(t).select('*').order('id',{ascending:false}));
+ const[tasks,subs,tx,wd,top]=await Promise.all([get('tasks'),get('submissions'),get('transactions'),get('withdrawals'),run(db.rpc('leaderboard'))]);
+ const users=me.role==='admin'?await run(db.from('profiles').select('*')):[];
+ D={tasks,subs,tx,wd,top,users};render()}
+function auth(){$('#nav').innerHTML='<b>TaskEarn</b>';
+ $('#app').innerHTML=card(`<h2>Topshiriq bajaring, daromad oling</h2><input id="nm" placeholder="Ism (ro‘yxatdan o‘tish uchun)"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Parol (kamida 6 belgi)"><button onclick="login()">Kirish</button><button onclick="signup()">Ro‘yxatdan o‘tish</button>`)}
+async function login(){await run(db.auth.signInWithPassword({email:val('em'),password:val('pw')}));load()}
+async function signup(){await run(db.auth.signUp({email:val('em'),password:val('pw'),options:{data:{name:val('nm'),ref:new URLSearchParams(location.search).get('ref')}}}));alert('Emailingizni tasdiqlang (yoqilgan bo‘lsa), so‘ng kiring.');load()}
+async function logout(){await db.auth.signOut();page='home';load()}
+function go(p){page=p;render()}
+function render(){
+ const P={home:'Kabinet',tasks:'Topshiriqlar',wallet:'Hamyon',top:'Reyting',help:'Yordam'};if(me.role==='admin')P.admin='Admin';
+ $('#nav').innerHTML='<b>TaskEarn</b>'+Object.entries(P).map(([k,v])=>`<button onclick="go('${k}')">${v}</button>`).join('')+'<button onclick="logout()">Chiqish</button>';
+ $('#app').innerHTML=V[page]()}
+const mine=a=>a.filter(x=>x.user_id===me.id), sum=a=>a.reduce((s,x)=>s+Number(x.amount??x.reward),0);
+const title=id=>esc(D.tasks.find(t=>t.id===id)?.title);
+const V={
+home(){const tx=mine(D.tx),s=mine(D.subs),earn=tx.filter(x=>['task','daily','referral'].includes(x.type));
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5).toDateString();return sum(earn.filter(x=>new Date(x.created_at).toDateString()===d))}),max=Math.max(...days,1);
+ const stat=(n,v)=>card(`${n}<div class="big">${v}</div>`);
+ const notes=[...s.filter(x=>x.status!=='pending').map(x=>`${title(x.task_id)}: ${ST[x.status]}`),...mine(D.wd).filter(x=>x.status!=='pending').map(x=>`${money(x.amount)} yechish: ${ST[x.status]}`)];
+ return `<h2>Salom, ${esc(me.full_name||me.email)}</h2><p>${esc(me.email)}</p><div class="grid">${stat('Mavjud balans',money(sum(tx)))}${stat('Jami daromad',money(sum(earn)))}${stat('Kutilayotgan',money(sum(s.filter(x=>x.status==='pending'))))}${stat('Bajarilgan',s.filter(x=>x.status==='approved').length)}</div>
+ <button onclick="act('claim_daily')">Kunlik bonus $0.05</button>${card(`Oxirgi 7 kun<div class="bar">${days.map(v=>`<i title="${money(v)}" style="height:${v/max*100}%"></i>`).join('')}</div>`)}
+ ${card('<b>Bildirishnomalar</b><br>'+(notes.slice(0,5).join('<br>')||'Hozircha yo‘q'))}
+ ${card('<b>Do‘st taklif qiling</b> (birinchi tasdiqlangan ishidan $0.50)<br>'+esc(location.origin+location.pathname+'?ref='+me.ref_code))}`},
+tasks(){return '<div class="grid">'+(D.tasks.filter(t=>t.active).map(t=>{const s=mine(D.subs).find(x=>x.task_id===t.id);
+ return card(`<small>${esc(t.category)}</small><h3>${esc(t.title)}</h3><p>${esc(t.description)}</p><b>${money(t.reward)}</b>, ${t.minutes} daqiqa<br>Holat: ${s?ST[s.status]:'Ochiq'}`+(!s||s.status==='rejected'?`<textarea id="p${t.id}" placeholder="Javob yoki natija havolasi"></textarea><button onclick="act('submit_task',{p_task:${t.id},p_proof:val('p${t.id}')})">Yuborish</button>`:''))}).join('')||'Hozircha topshiriq yo‘q')+'</div>'},
+wallet(){return card(`<h3>Pul yechish (minimal $5)</h3>Balans: ${money(sum(mine(D.tx)))}<input id="am" type="number" min="5" step="0.01" placeholder="Summa"><select id="mt"><option>Uzcard/Humo</option><option>Bank</option><option>PayPal</option></select><input id="ac" placeholder="Hisob rekviziti yoki PayPal email"><button onclick="act('request_withdrawal',{p_amount:+val('am'),p_method:val('mt'),p_account:val('ac')})">So‘rov yuborish</button>`)
+ +card('<b>Yechish tarixi</b><br>'+mine(D.wd).map(w=>`${money(w.amount)}, ${w.method}: ${ST[w.status]}`).join('<br>'))
+ +card('<b>Tranzaksiyalar</b><br>'+mine(D.tx).map(x=>`${new Date(x.created_at).toLocaleDateString()} ${TX[x.type]}: ${money(x.amount)}`).join('<br>'))},
+top(){return card('<h3>Eng ko‘p ishlaganlar</h3><ol>'+D.top.map(x=>`<li>${esc(x.name)}: ${money(x.total)}</li>`).join('')+'</ol>')},
+help(){return card('<h3>Yordam</h3>Topshiriqni bajaring, natijani yuboring. Admin tasdiqlagach pul balansga tushadi. Yechish so‘rovi admin to‘lagandan keyin “To‘landi” bo‘ladi.')
+ +card('<h3>Foydalanish shartlari (qoralama)</h3>Bir kishiga bitta hisob. Soxta javob va bir nechta hisob bloklanadi. Mukofot faqat tasdiqlangan ish uchun beriladi.')
+ +card('<h3>Maxfiylik siyosati (qoralama)</h3>Email, ism, yuborilgan javoblar va to‘lov rekvizitlari xizmatni ko‘rsatish uchun Supabase’da saqlanadi va adminlarga ko‘rinadi.')},
+admin(){const name=id=>esc(D.users.find(u=>u.id===id)?.email);
+ const bad=D.users.filter(u=>{const a=D.wd.filter(w=>w.user_id===u.id).map(w=>w.account);const t=D.subs.filter(s=>s.user_id===u.id&&Date.now()-new Date(s.created_at)<36e5);return t.length>10||D.wd.some(w=>w.user_id!==u.id&&a.includes(w.account))});
+ return card(`Foydalanuvchilar: ${D.users.length}, topshiriqlar: ${D.tasks.length}, kutilayotgan ishlar: ${D.subs.filter(s=>s.status==='pending').length}, to‘langan: ${money(sum(D.wd.filter(w=>w.status==='completed')))}<br>Shubhali: ${bad.map(u=>esc(u.email)).join(', ')||'yo‘q'}`)
+ +card(`<h3>Topshiriq yaratish / tahrirlash</h3><select id="tid" onchange="fill()"><option value="">Yangi</option>${D.tasks.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select><input id="tt" placeholder="Nomi"><textarea id="td" placeholder="Tavsif"></textarea><select id="tc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><input id="tr" type="number" step="0.01" placeholder="Mukofot $"><input id="tm" type="number" placeholder="Daqiqa"><select id="ta"><option value="true">Faol</option><option value="false">Yopiq</option></select><button onclick="saveTask()">Saqlash</button>`)
+ +'<h3>Ishlarni tekshirish</h3>'+D.subs.filter(s=>s.status==='pending').map(s=>card(`${name(s.user_id)}, ${title(s.task_id)}, ${money(s.reward)}<p>${esc(s.proof)}</p><button onclick="act('review_submission',{p_id:${s.id},p_ok:true})">Tasdiqlash</button><button onclick="act('review_submission',{p_id:${s.id},p_ok:false})">Rad etish</button>`)).join('')
+ +'<h3>Yechish so‘rovlari</h3>'+D.wd.filter(w=>w.status==='pending').map(w=>card(`${name(w.user_id)}, ${money(w.amount)}, ${w.method}: ${esc(w.account)}<input id="r${w.id}" placeholder="Haqiqiy to‘lov ID (to‘lagandan keyin)"><button onclick="act('review_withdrawal',{p_id:${w.id},p_paid:true,p_ref:val('r${w.id}')})">To‘landi</button><button onclick="act('review_withdrawal',{p_id:${w.id},p_paid:false,p_ref:null})">Rad etish</button>`)).join('')
+ +'<h3>Foydalanuvchilar</h3>'+D.users.map(u=>card(`${esc(u.email)} <button onclick="act('set_blocked',{p_user:'${u.id}',p_blocked:${!u.blocked}})">${u.blocked?'Blokdan chiqarish':'Bloklash'}</button>`)).join('')}};
+function fill(){const t=D.tasks.find(x=>x.id==val('tid'))||{};for(const[i,k]of[['tt','title'],['td','description'],['tc','category'],['tr','reward'],['tm','minutes'],['ta','active']])$('#'+i).value=t[k]??(i==='tc'?CATS[0]:i==='ta'?'true':'')}
+async function saveTask(){const row={title:val('tt'),description:val('td'),category:val('tc'),reward:+val('tr'),minutes:+val('tm'),active:val('ta')==='true'},id=val('tid');
+ await run(id?db.from('tasks').update(row).eq('id',id):db.from('tasks').insert(row));load()}
+if(URL_.startsWith('http')){db=supabase.createClient(URL_,KEY);load()}else $('#app').innerHTML=card('index.html ichida SUPABASE_URL va SUPABASE_ANON_KEY ni kiriting.');
+</script></body></html>

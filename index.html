@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UX/UI dizayn testi</title>
+<meta name="claude:search" content="UX/UI dizayn bo‘yicha o‘zbekcha 100 savolli test. Har savolda to‘rtta javob bor, oxirida natija foizda ko‘rsatiladi.">
+<style>
+:root{color-scheme:light;--bg:#eef2fb;--card:#fff;--ink:#17213f;--line:#c5cfe8;--acc:#2f4fd0;--ok:#c9f0d6;--bad:#ffd3d3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10162b;--card:#1a2240;--ink:#e8ecfa;--line:#35416b;--acc:#8ea5ff;--ok:#1d5a38;--bad:#6d2a32}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10162b;--card:#1a2240;--ink:#e8ecfa;--line:#35416b;--acc:#8ea5ff;--ok:#1d5a38;--bad:#6d2a32}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+h1{font-size:1.5rem;margin:0 0 16px}h2{font-size:1.2rem}
+progress{width:100%;accent-color:var(--acc)}
+button{display:block;width:100%;text-align:left;margin:10px 0;padding:14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+button.ok{background:var(--ok)}button.bad{background:var(--bad)}
+.go{background:var(--acc);border-color:var(--acc);color:var(--bg);text-align:center;font-weight:700}
+.big{font-size:5rem;font-weight:800;color:var(--acc);margin:0}
+</style></head><body><main><h1>UX/UI dizayn testi</h1><div id="app"></div></main>
+<script>
+const T=["UX va UI tushunchalari","Foydalanuvchi tadqiqotlari","Axure RP va Balsamiq","Rang, shrift, kompozitsiya","UI kit va dizayn tizimlari","Figma’da interfeys","Sketch asoslari","Figma’da prototip","InVision va test qilish","Illustrator va brend"];
+// har qatorda: savol|to‘g‘ri javob|3 ta noto‘g‘ri javob; har mavzuda 10 ta
+const D=`Don Norman talqinida UX nimani qamraydi?|Mahsulot bilan butun tajriba|Faqat ekrandagi elementlar|Faqat yuklanish tezligi|Faqat vizual bezaklar
+Fitts qonuni nimani bog‘laydi?|Masofa va o‘lchamni|Rang va kayfiyatni|Tanlov va xotirani|Shrift va o‘qishni
+Hick qonuniga ko‘ra qaror vaqtini nima oshiradi?|Tanlovlar soni|Tugma o‘lchami|Ranglar to‘qligi|Ekran kengligi
+Jakob qonuni nimani aytadi?|Tanish qoliplar kutiladi|Katta nishon tez bosiladi|Oxirgi qism esda qoladi|Yaqin narsalar guruhlanadi
+Miller qonuni nimaga oid?|Qisqa muddatli xotira|Nishongacha harakat|Tanlov qilish vaqti|Rangni sezish kuchi
+Nielsen evristikasiga qaysi biri kiradi?|Tizim holati ko‘rinishi|Uch marta bosish qoidasi|Oltin kesim nisbati|Sakkiz nuqtali to‘r
+Signifier nima?|Harakatga ishora|Harakat imkoni|Harakat natijasi|Harakat tarixi
+Progressive disclosure nima?|Murakkablikni bosqichlash|Ma’lumotni birdan berish|Xatoni oldindan yashirish|Sahifani uzluksiz yuklash
+WCAG AA oddiy matn kontrasti?|Kamida 4,5:1|Kamida 2,5:1|Kamida 3,0:1|Kamida 7,0:1
+Recognition over recall nimani talab qiladi?|Variantlarni ko‘rsatish|Buyruqlarni yodlatish|Menyularni yashirish|Qadamlarni ko‘paytirish
+Generativ tadqiqot maqsadi?|Ehtiyojlarni aniqlash|Tayyor UI’ni baholash|Konversiyani o‘lchash|Xatoliklarni tuzatish
+Attitudinal usulga misol?|Chuqur intervyu|Klik xaritasi|Eye tracking|A/B tajriba
+Behavioral usulga misol?|Klik tahlili|Fokus guruh|Onlayn anketa|Chuqur suhbat
+Leading savol qaysi?|Bu qulay, to‘g‘rimi?|Buni qanday qildingiz?|Keyin nima bo‘ldi?|Nimani kutgan edingiz?
+Affinity diagram nima qiladi?|Topilmalarni guruhlaydi|Vazifalarni rejalaydi|Ekranlarni bog‘laydi|Ranglarni moslaydi
+JTBD nimaga urg‘u beradi?|Foydalanuvchi maqsadiga|Foydalanuvchi yoshiga|Qurilmaning turiga|Brendning tarixiga
+Tree testing nimani tekshiradi?|Navigatsiya tuzilmasini|Vizual ierarxiyani|Ranglar kontrastini|Animatsiya tezligini
+Ochiq card sorting farqi?|Guruhni qatnashchi nomlaydi|Guruhni tadqiqotchi beradi|Kartalar tasodifan o‘chadi|Natija yashirin saqlanadi
+Use case ssenariydan nimasi bilan farqlanadi?|Qadamlar rasmiy yoziladi|His-tuyg‘u ko‘p yoziladi|Personaj hayoti yoziladi|Vizual uslub chiziladi
+Triangulation nima?|Bir nechta usulni qo‘shish|Uch ekranni solishtirish|Uchta rangni tanlash|Uch kishini kuzatish
+Axure’da shartli mantiq qayerda qo‘shiladi?|Interaction case ichida|Style manager ichida|Page notes ichida|Widget library ichida
+Axure Repeater nima uchun?|Takroriy ma’lumot ro‘yxati|Takroriy animatsiya halqasi|Sahifa zaxira nusxasi|Matnni avto tarjima
+Axure Dynamic Panel tarkibi?|Holatlar|Qatlamlar|Sahifalar|Ustunlar
+Axure Master nima beradi?|Umumiy blokni qayta ishlatish|Loyihaga parol o‘rnatish|Ranglarni avto tanlash|Kodni serverga yuklash
+Axure’da sahifalararo qiymat saqlovchi?|Global variable|Local style|Master note|Page guide
+Balsamiq ataylab eskizsimon bo‘lishining sababi?|E’tibor tuzilmaga qaratiladi|E’tibor ranglarga qaratiladi|Yakuniy kod tez chiqariladi|Animatsiya aniq ko‘rsatiladi
+Wireframe’da eng muhimi?|Kontent ierarxiyasi|Brend gradientlari|Foto sifatliligi|Soyalar chuqurligi
+Mid-fidelity wireframe belgisi?|Real matn va aniq o‘lcham|Yakuniy rang va illyustratsiya|Qog‘oz va qalam chizgisi|Tayyor kod va ma’lumot baza
+Axure Adaptive Views nima uchun?|Turli ekran o‘lchamlari|Turli foydalanuvchi roli|Turli rang rejimlari|Turli til versiyalari
+Content-first yondashuv?|Avval kontent aniqlanadi|Avval ranglar tanlanadi|Avval kod yozib olinadi|Avval logotip chiziladi
+60-30-10 qoidasida 10% nima?|Urg‘u rangi|Fon rangi|Yordamchi rang|Matn rangi
+Gestalt proximity?|Yaqinlar guruh bo‘ladi|O‘xshashlar guruh bo‘ladi|Yopiq shakl to‘ldiriladi|Chiziq davomi kuzatiladi
+x-height nima?|Kichik x harfi balandligi|Bosh X harfi balandligi|Qatorlar orasi balandligi|Harflar orasi kengligi
+Tracking kerningdan farqi?|Butun matn oralig‘i|Ikki harf oralig‘i|Qatorlar oralig‘i|Abzaslar oralig‘i
+Matn satrining qulay uzunligi?|45–75 belgi|15–25 belgi|95–125 belgi|140–180 belgi
+HSL’da L nimani bildiradi?|Yorug‘likni|To‘yinganlikni|Rang tusini|Shaffoflikni
+Analog ranglar qayerda?|Doirada yonma-yon|Doirada qarama-qarshi|Uchburchak uchlarida|To‘rtburchak uchlarida
+8pt grid foydasi?|Izchil oraliqlar|Izchil ranglar|Izchil shriftlar|Izchil matnlar
+Xato holatini ko‘rsatishda to‘g‘ri yo‘l?|Rang, ikonka va matn|Faqat qizil hoshiya|Faqat tovush signali|Faqat kichik silkinish
+Modular scale nima beradi?|Shrift o‘lcham nisbatlari|Rang to‘yinganlik qatori|Ustunlar eniga chegara|Ikonka chizig‘i qalinligi
+Semantic token misoli?|color.action.primary|color.blue.shade.500|#2F4FD0 qiymatining o‘zi|rgb(47,79,208) qiymati
+Atomic Design’da molecule?|Atomlarning kichik guruhi|Sahifaning yirik bo‘limi|Kontentsiz sahifa qolipi|Yagona rang yoki shrift
+Organismdan keyingi bosqich?|Template|Molecule|Atom|Token
+UI kit dizayn tizimidan farqi?|Qoida va jarayon kamroq|Komponent umuman bo‘lmaydi|Faqat kodda ishlatiladi|Rang va shrift bo‘lmaydi
+Material 3’dagi shaxsiylashtirish?|Dynamic color|Liquid Glass|Acrylic blur|Carbon theme
+Komponent API’si nimani belgilaydi?|Xususiyat va variantlarni|Server va so‘rov yo‘lini|Fayl va papka nomlarini|Jamoa va ish vaqtlarini
+Versiyalashda 2.0.0 nimani bildiradi?|Mos kelmaydigan o‘zgarish|Kichik xatoni tuzatishni|Yangi mos imkoniyatni|Faqat hujjat yangilanishini
+Single source of truth?|Yagona ishonchli manba|Yagona dizayner fikri|Yagona rangli palitra|Yagona ekran o‘lchami
+Disabled tugma xavfi?|Sababi tushunarsiz qoladi|Sahifa sekin yuklanadi|Shrift o‘zgarib ketadi|Grid buzilib ketadi
+Dizayn qarzi nima?|Yig‘ilgan nomuvofiqliklar|To‘lanmagan litsenziyalar|Bajarilmagan intervyular|Ishlatilmagan shriftlar
+Figma’da Hug contents?|O‘lcham ichiga moslashadi|O‘lcham otaga to‘ladi|O‘lcham qat’iy qoladi|O‘lcham ekranga tenglashadi
+Figma’da Fill container?|Ota bo‘sh joyini egallaydi|Ichki kontentga qisqaradi|Rang bilan to‘liq bo‘yaladi|Qat’iy piksel saqlaydi
+Auto Layout ichida erkin joylash?|Absolute position|Fixed scrolling|Clip content|Lock layer
+Figma Variables rejimlari misoli?|Light va Dark|Move va Scale|Fill va Stroke|Pen va Pencil
+Slot almashtirishga mos xususiyat?|Instance swap|Boolean|Text|Variant
+Detach instance natijasi?|Asosiy bilan aloqa uziladi|Asosiy komponent o‘chadi|Barcha nusxa yangilanadi|Variantlar birlashib ketadi
+Boolean operatsiyasi Subtract?|Ustki shaklni ayiradi|Umumiy qismni qoldiradi|Shakllarni birlashtiradi|Kesishgan joyni o‘chiradi
+Team library nima uchun?|Fayllararo komponent|Fayllararo parollar|Foydalanuvchi tahlili|Server zaxiralash
+Dev Mode asosan kimga?|Dasturchiga|Respondentga|Buxgalterga|Kopirayterga
+Auto Layout’da manfiy gap nima qiladi?|Elementlar ustma-ust tushadi|Elementlar yashirinib qoladi|Elementlar teskari buriladi|Elementlar guruhdan chiqadi
+Sketch Smart Layout?|Symbol kontentga moslashadi|Artboard kodga aylanadi|Rang rasmga moslashadi|Fayl avtomatik siqiladi
+Sketch Override nima?|Nusxa kontentini almashtirish|Asosiy symbolni o‘chirib yuborish|Sahifani qayta nomlab qo‘yish|Plaginni qayta o‘rnatib olish
+Sketch’da umumiy rang nomi?|Color Variables|Color Profiles|Color Burn|Color Picker
+Sketch Libraries nima beradi?|Fayllararo symbol ulashish|Fayllararo parol saqlash|Ilovalararo kod yig‘ish|Ekranlararo video yozish
+Sketch native fayl kengaytmasi?|.sketch|.figma|.xd|.psd
+Resizing constraints’da Pin?|Chetgacha masofa saqlanadi|Rang qiymati qulflab qo‘yiladi|Qatlam ro‘yxatda qotadi|Matn tahrirdan yopiladi
+Vektor mask vazifasi?|Ko‘rinish sohasini cheklaydi|Qatlamni butunlay o‘chiradi|Rangni teskari aylantiradi|Matnni rastrga aylantiradi
+Export @2x nima?|Ikki karra zichlik|Ikki nusxa fayl|Ikki xil format|Ikki rang rejimi
+Sketch web ilovasi asosan nimaga?|Ko‘rish va fikr bildirish|To‘liq vektor chizishga|Native plagin yozishga|Shrift yaratib chiqishga
+Hotspot nima uchun Sketch’da?|Bosiladigan hudud ulash|Rangli nuqta qo‘shish|Markazni belgilash|Qatlamni qulflash
+Smart Animate mos qatlamni nimadan taniydi?|Nom va ierarxiyadan|Rang va shaffoflikdan|O‘lcham va burchakdan|Yaratilgan vaqtidan
+After delay trigger qayerga qo‘yiladi?|Yuqori darajali frame|Istalgan matn belgisi|Faqat vektor nuqtasi|Faqat rang uslubiga
+Ease-out harakati?|Tez boshlanib sekinlaydi|Sekin boshlanib tezlaydi|Bir xil tezlikda boradi|Ikki uchida sakraydi
+Interactive component afzalligi?|Holat frame’larsiz ishlaydi|Kod serversiz chop etiladi|Test odamsiz o‘tkaziladi|Matn avtomatik yoziladi
+Scroll paytida header qotishi uchun?|Fixed/Sticky pozitsiya|Hug/Fill o‘lchamlari|Union/Subtract amali|Mask/Clip birikmasi
+Change to harakati?|Variantni almashtiradi|Sahifani almashtiradi|Faylni almashtiradi|Kutubxonani almashtiradi
+Open overlay va Navigate to farqi?|Asosiy ekran ostda qoladi|Asosiy ekran o‘chib ketadi|Faqat mobilda ishlaydi|Animatsiya bo‘lmaydi
+Mikrointeraksiya vazifasi?|Darhol javob qaytarish|Jarayonni cho‘zdirish|Xotirani band qilish|Menyuni ko‘paytirish
+Prototip aniqligi nimaga qarab tanlanadi?|Tekshiriladigan savolga|Dizaynerning didiga|Ekranning brendiga|Fayldagi sahifaga
+Figma prototipida real kiritish cheklovi?|Matn maydoni to‘liq emas|Bosish triggeri umuman yo‘q|Ekranlar ulanishi yo‘q|Orqaga qaytish yo‘q
+SUS so‘rovnomasida savol soni?|10 ta|5 ta|20 ta|15 ta
+SUS’da o‘rtacha etalon ball?|68 atrofida|50 atrofida|80 atrofida|90 atrofida
+Formative test qachon?|Dizayn jarayonida|Yopilgan loyihada|Faqat relizdan so‘ng|Kod topshirilgach
+Summative test maqsadi?|Yakuniy natijani o‘lchash|Dastlabki g‘oya to‘plash|Persona ismini tanlash|Moodboard tayyorlash
+Moderatsiyasiz test kamchiligi?|Aniqlik so‘rab bo‘lmaydi|Masofadan qilib bo‘lmaydi|Metrika yig‘ib bo‘lmaydi|Prototip ishlatib bo‘lmaydi
+Within-subjects testida tartib ta’siri qanday kamayadi?|Navbatni almashtirib|Vazifani uzaytirib|Javobni aytib berib|Guruhni qisqartirib
+Time on task nimani o‘lchaydi?|Vazifaga ketgan vaqt|Ilovada o‘tgan kunlar|Sahifa yuklanish vaqti|Intervyu davomiyligi
+Severity baholashda nima hisobga olinadi?|Chastota va ta’sir|Rang va kompozitsiya|Yosh va kasb-hunar|Fayl hajmi va turi
+Pilot test nima uchun?|Ssenariyni sinab olish|Natijani e’lon qilish|Brendni tanlab olish|Kodni topshirib berish
+InVision dizayn xizmatlari qachon yopildi?|2024-yil oxiri|2020-yil oxiri|2022-yil oxiri|2026-yil oxiri
+Clipping Mask uchun qirquvchi shakl qayerda?|Eng ustki qatlamda|Eng pastki qatlamda|Alohida artboardda|Yashirin qatlamda
+Anchor Point Tool vazifasi?|Burchak va egrini almashtirish|Rang va gradientni almashtirish|Matn va shaklni almashtirish|Qatlam va guruhni almashtirish
+Shape Builder nima qiladi?|Shakllarni qo‘shadi, ayiradi|Rasmni vektorga aylantiradi|Matnni egri yo‘lga qo‘yadi|Ranglarni tasodifiy beradi
+Image Trace natijasini tahrirlash uchun?|Expand|Embed|Export|Envelope
+Global swatch afzalligi?|Barcha ishlatilgan joy yangilanadi|Faqat tanlangan bitta shakl o‘zgaradi|Rang avtomatik bosmaga yuboriladi|Gradient rastr rasmga aylanadi
+Logotip clear space nima?|Atrofdagi himoya maydoni|Ichidagi shaffof rang fon|Eng kichik chop o‘lchami|Oq rangli muqobil nusxa
+Logomark nima?|Matnsiz brend belgisi|Belgisiz brend nomi|Brend shiori matni|Brend ranglar jadvali
+Outline Stroke nima qiladi?|Chiziqni shaklga aylantiradi|Shaklni chiziqqa aylantiradi|Matndan rangni olib tashlaydi|Konturni butunlay o‘chiradi
+Overprint qaysi ishga oid?|Bosmaga tayyorlash|Web animatsiyaga|Prototip ulashga|Kod eksportiga
+Bleed nima uchun qo‘shiladi?|Kesishda oq chet qolmasin|Ekranda rang tiniq chiqsin|Matn vektor bo‘lib qolsin|Fayl hajmi kichik bo‘lsin`.split("\n").map((l,i)=>({t:T[i/10|0],p:l.split("|")}));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById("app");let Q,n,s;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;app.append(e);return e};
+function start(){Q=mix(D);n=s=0;show()}
+function show(){app.textContent="";const q=Q[n],c=q.p[1];
+el("progress","").max=Q.length;app.lastChild.value=n;
+el("p",(n+1)+" / "+Q.length+", "+q.t);el("h2",q.p[0]);
+const B=mix(q.p.slice(1)).map(a=>{const b=el("button",a);b.onclick=()=>{
+B.forEach(x=>{x.disabled=true;if(x.textContent===c)x.className="ok"});
+if(a===c)s++;else b.className="bad";
+const g=el("button",n+1<Q.length?"Keyingi savol":"Natijani ko‘rish","go");g.onclick=()=>{++n<Q.length?show():end()};g.focus()};return b});
+scrollTo(0,0)}
+function end(){app.textContent="";el("h2","Test tugadi");el("p",Math.round(s/Q.length*100)+"%","big");
+el("p","To‘g‘ri javoblar: "+s+", xato: "+(Q.length-s)+" (jami "+Q.length+")");
+el("button","Testni boshidan boshlash","go").onclick=start}
+start();
+</script></body></html>
